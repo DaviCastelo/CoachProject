@@ -6,6 +6,7 @@ import { PageHero } from '@/components/page-hero';
 import { AthleticCard } from '@/components/athletic-card';
 import { formatDateRange } from '@/lib/format-datetime';
 import { programImage } from '@/lib/program-image';
+import { notEnded } from '@/lib/program-visibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,8 @@ export default async function ProgramsPage() {
     .from('programs')
     .select('slug, name, description, starts_on, ends_on, hero_image_url')
     .eq('status', 'published')
-    .order('starts_on', { ascending: true });
+    .or(notEnded())
+    .order('starts_on', { ascending: true, nullsFirst: false });
 
   const programs = (data ?? []) as ProgramRow[];
 
