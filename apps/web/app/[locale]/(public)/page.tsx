@@ -1,4 +1,5 @@
 import { getTranslations, getLocale } from 'next-intl/server';
+import { CalendarCheck, ClipboardPen, CreditCard } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { StaticImage } from '@/components/static-image';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -9,6 +10,7 @@ import { AthleticCard } from '@/components/athletic-card';
 import { CoachGrid } from '@/components/coach-grid';
 import { FoundersBlock } from '@/components/founders-block';
 import { HowItWorks, type Step } from '@/components/how-it-works';
+import { FeaturesBand, type Feature } from '@/components/features-band';
 import { FinalCta } from '@/components/final-cta';
 import { ScrollProgress } from '@/components/scroll-progress';
 import { formatDate } from '@/lib/format-datetime';
@@ -39,6 +41,22 @@ export default async function LandingPage() {
     .limit(3);
 
   const programs = (data ?? []) as ProgramRow[];
+
+  const features: Feature[] = [
+    {
+      id: 'registration',
+      icon: ClipboardPen,
+      title: t('featureRegistration'),
+      text: t('featureRegistrationText'),
+    },
+    { id: 'payment', icon: CreditCard, title: t('featurePayment'), text: t('featurePaymentText') },
+    {
+      id: 'schedule',
+      icon: CalendarCheck,
+      title: t('featureSchedule'),
+      text: t('featureScheduleText'),
+    },
+  ];
 
   const steps: Step[] = [
     { title: t('step1Title'), text: t('step1Text') },
@@ -72,6 +90,8 @@ export default async function LandingPage() {
           </Button>
         </div>
       </LandingHero>
+
+      <FeaturesBand features={features} />
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div>
