@@ -8,13 +8,12 @@ import { SectionHeader } from '@/components/section-header';
 import { AthleticCard } from '@/components/athletic-card';
 import { CoachGrid } from '@/components/coach-grid';
 import { FoundersBlock } from '@/components/founders-block';
-import { StatsBand, type Stat } from '@/components/stats-band';
 import { HowItWorks, type Step } from '@/components/how-it-works';
 import { FinalCta } from '@/components/final-cta';
 import { ScrollProgress } from '@/components/scroll-progress';
 import { formatDate } from '@/lib/format-datetime';
 import { programImage } from '@/lib/program-image';
-import { COACHES } from '@/lib/team';
+import { notEnded } from '@/lib/program-visibility';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,55 +25,20 @@ type ProgramRow = {
   hero_image_url: string | null;
 };
 
-/*
- * Os números da faixa saem do banco da própria organização.
- *
- * Não inventei "500 atletas desde 2019": afirmação de marketing é o cliente
- * que assina. O que o banco sabe, o banco responde, e `StatsBand` esconde
- * sozinha o que vier zerado.
- */
-async function loadStats() {
-  const svc = createServiceClient();
-  const [athletes, groups, sessions] = await Promise.all([
-    svc.from('athletes').select('id', { count: 'exact', head: true }).is('deleted_at', null),
-    svc.from('groups').select('id', { count: 'exact', head: true }),
-    svc
-      .from('sessions')
-      .select('id', { count: 'exact', head: true })
-      .is('canceled_at', null)
-      .lt('starts_at', new Date().toISOString()),
-  ]);
-
-  return {
-    athletes: athletes.count ?? 0,
-    groups: groups.count ?? 0,
-    sessions: sessions.count ?? 0,
-  };
-}
-
 export default async function LandingPage() {
   const t = await getTranslations('landing');
   const locale = await getLocale();
 
   const svc = createServiceClient();
-  const [{ data }, counts] = await Promise.all([
-    svc
-      .from('programs')
-      .select('slug, name, description, starts_on, hero_image_url')
-      .eq('status', 'published')
-      .order('starts_on', { ascending: true })
-      .limit(3),
-    loadStats(),
-  ]);
+  const { data } = await svc
+    .from('programs')
+    .select('slug, name, description, starts_on, hero_image_url')
+    .eq('status', 'published')
+    .or(notEnded())
+    .order('starts_on', { ascending: true, nullsFirst: false })
+    .limit(3);
 
   const programs = (data ?? []) as ProgramRow[];
-
-  const stats: Stat[] = [
-    { id: 'athletes', value: counts.athletes, label: t('statAthletes') },
-    { id: 'groups', value: counts.groups, label: t('statGroups') },
-    { id: 'sessions', value: counts.sessions, label: t('statSessions') },
-    { id: 'coaches', value: COACHES.length, label: t('statCoaches') },
-  ];
 
   const steps: Step[] = [
     { title: t('step1Title'), text: t('step1Text') },
@@ -108,8 +72,6 @@ export default async function LandingPage() {
           </Button>
         </div>
       </LandingHero>
-
-      <StatsBand stats={stats} locale={locale} />
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div>

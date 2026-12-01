@@ -8,10 +8,14 @@ import { COACHES } from '@/lib/team';
  * enquadradas no pôster original: forçar 3/4 cortaria cabeça ou tronco. E
  * `object-position` puxa para cima pelo mesmo motivo — se algo tiver que
  * sair do quadro, que seja o pé, não o rosto.
+ *
+ * `max-w-4xl` em vez da largura toda da seção: os retratos saem de um pôster
+ * de Instagram (~130px de largura por pessoa), e cada card a 1/4 de 6xl
+ * esticava isso mais de quatro vezes no desktop. Mais estreito, borra menos.
  */
 export function CoachGrid({ roleLabel }: Readonly<{ roleLabel: string }>) {
   return (
-    <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+    <ul className="mx-auto grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
       {COACHES.map((coach, i) => (
         <li
           key={coach.id}

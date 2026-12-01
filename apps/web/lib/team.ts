@@ -16,10 +16,15 @@ export type TeamMember = Readonly<{
   image: string;
 }>;
 
+/*
+ * A ordem é a da tela. Arthur e Carlos (os fundadores) ficam lado a lado: no
+ * celular a grade tem duas colunas, então eles precisam ser os dois primeiros
+ * para dividirem a mesma linha; no desktop seguem juntos na frente.
+ */
 export const COACHES: readonly TeamMember[] = [
-  { id: 'tulio', name: 'Tulio Magalhaes', image: '/images/coach-tulio.webp' },
   { id: 'arthur', name: 'Arthur Pompeu', image: '/images/coach-arthur.webp' },
   { id: 'carlos', name: 'Carlos Barboza', image: '/images/coach-carlos.webp' },
+  { id: 'tulio', name: 'Tulio Magalhaes', image: '/images/coach-tulio.webp' },
   { id: 'lucas', name: 'Lucas Almeida', image: '/images/coach-lucas.webp' },
 ] as const;
 
