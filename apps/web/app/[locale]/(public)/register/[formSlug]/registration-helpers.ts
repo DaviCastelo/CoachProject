@@ -59,6 +59,7 @@ export type WaiverCtx = {
 type ProgramRow = {
   id: string;
   name: string;
+  description: string | null;
   waiver_template_id: string | null;
   hero_image_url: string | null;
 };
@@ -137,7 +138,7 @@ export async function loadProgram(
   if (linkedId) {
     const { data: linked } = await svc
       .from('programs')
-      .select('id, name, waiver_template_id, hero_image_url')
+      .select('id, name, description, waiver_template_id, hero_image_url')
       .eq('id', linkedId)
       .eq('status', 'published')
       .maybeSingle();
@@ -146,7 +147,7 @@ export async function loadProgram(
 
   const { data: program } = await svc
     .from('programs')
-    .select('id, name, waiver_template_id, hero_image_url')
+    .select('id, name, description, waiver_template_id, hero_image_url')
     .eq('form_id', formId)
     .eq('status', 'published')
     .maybeSingle();

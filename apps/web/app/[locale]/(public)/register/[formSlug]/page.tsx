@@ -13,6 +13,14 @@ import { absoluteImageUrl, ownProgramImage } from '@/lib/program-image';
 
 export const dynamic = 'force-dynamic';
 
+function pickDescription(...candidates: (string | null | undefined)[]): string | null {
+  for (const c of candidates) {
+    const text = c?.trim();
+    if (text) return text;
+  }
+  return null;
+}
+
 type PageProps = {
   params: Promise<{ locale: string; formSlug: string }>;
 };
@@ -36,7 +44,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const program = await loadProgram(svc, form.id);
   const own = program ? ownProgramImage(program) : null;
   const image = own ? absoluteImageUrl(own, process.env.NEXT_PUBLIC_SITE_URL) : null;
-  const description = form.description ?? 'Register with CA Tempo Training.';
+  // A descrição do programa é a que aparece no site; o preview do link usa a
+  // mesma para não existirem dois textos diferentes do mesmo evento.
+  const description =
+    pickDescription(program?.description, form.description) ?? 'Register with CA Tempo Training.';
 
   return {
     title: `${form.name} — CA Tempo Training`,
@@ -117,6 +128,7 @@ export default async function RegisterPage({ params }: PageProps) {
       : `/${locale}/register/${formSlug}`;
 
   const poster = program ? ownProgramImage(program) : null;
+  const description = pickDescription(program?.description, form.description);
 
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-8">
@@ -125,8 +137,8 @@ export default async function RegisterPage({ params }: PageProps) {
           <ProgramPoster src={poster} alt={form.name} priority className="mb-6 max-w-xs" />
         ) : null}
         <h1 className="mb-1 font-display text-3xl uppercase tracking-wide">{form.name}</h1>
-        {form.description ? (
-          <p className="mb-6 text-muted-foreground">{form.description}</p>
+        {description ? (
+          <p className="mb-6 whitespace-pre-line text-muted-foreground">{description}</p>
         ) : null}
 
         {family.signedIn || closed ? null : (
