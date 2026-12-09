@@ -37,6 +37,13 @@ jobs:
         with:
           version: 2.111.0
 
+      # As portas do Supabase local (54320-54329, ver supabase/config.toml)
+      # ficam na faixa que o Linux sorteia para conexões de saída (32768-60999).
+      # Enquanto o Docker baixa as imagens, uma dessas conexões pode ficar com a
+      # 54322 e o banco não sobe ("address already in use"). Reservar a faixa
+      # tira essas portas do sorteio; abrir o banco nelas continua permitido.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - run: supabase start
 
       - name: Export Supabase credentials
@@ -80,6 +87,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.111.0
+
+      # Mesmo motivo do job build-and-test.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
 
       - run: supabase start
 
