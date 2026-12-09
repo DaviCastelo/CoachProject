@@ -6,27 +6,33 @@ import { FOUNDERS } from '@/lib/team';
  * mármore claro. O recorte pega a caixa inteira da elipse e `rounded-[50%]`
  * na mesma proporção reconstrói exatamente aquela elipse por cima, então os
  * cantos de mármore ficam fora da máscara.
+ *
+ * O segundo retrato desce meio corpo em relação ao primeiro (só a partir do
+ * `sm`): lado a lado na mesma altura pareciam foto de documento.
  */
 export function FoundersBlock({ roleLabel }: Readonly<{ roleLabel: string }>) {
   return (
-    <ul className="flex flex-wrap items-start justify-center gap-8 sm:gap-12">
+    <ul className="flex items-start justify-center gap-6 sm:gap-10">
       {FOUNDERS.map((founder, i) => (
         <li
           key={founder.id}
-          className="fx-stagger-item group w-36 text-center sm:w-44"
+          className="fx-stagger-item group w-36 text-center sm:w-48 sm:even:mt-16"
           style={{ '--i': i } as React.CSSProperties}
         >
-          <div className="relative aspect-[41/64] overflow-hidden rounded-[50%] ring-2 ring-accent-500/70 ring-offset-4 ring-offset-ink-900 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_40px_rgba(200,162,74,0.25)]">
+          <div className="relative aspect-[41/64] overflow-hidden rounded-[50%] ring-2 ring-accent-500/70 ring-offset-4 ring-offset-ink-900 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_40px_rgba(200,162,74,0.25)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
             <StaticImage
               src={founder.image}
-              alt={founder.name}
+              alt=""
               fill
-              sizes="(max-width: 640px) 144px, 176px"
+              sizes="(max-width: 640px) 144px, 192px"
               className="object-cover"
             />
           </div>
-          <p className="text-eyebrow mt-4 text-accent-500">{roleLabel}</p>
-          <p className="font-display text-xl uppercase leading-tight tracking-wide">
+          <p className="text-eyebrow mt-5 text-accent-500">{roleLabel}</p>
+          <p
+            translate="no"
+            className="mt-1 font-display text-2xl uppercase leading-none tracking-[0.03em]"
+          >
             {founder.name}
           </p>
         </li>

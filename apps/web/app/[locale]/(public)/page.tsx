@@ -1,5 +1,5 @@
 import { getTranslations, getLocale } from 'next-intl/server';
-import { CalendarCheck, ClipboardPen, CreditCard } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CalendarDays, ClipboardPen, CreditCard } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { StaticImage } from '@/components/static-image';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -69,6 +69,8 @@ export default async function LandingPage() {
       <ScrollProgress />
 
       <LandingHero
+        eyebrow={t('heroEyebrow')}
+        photoAlt={t('heroPhotoAlt')}
         lead={t('heroLead')}
         trail={t('heroTrail')}
         subtitle={t('heroSubtitle')}
@@ -76,15 +78,21 @@ export default async function LandingPage() {
       >
         {/* Ver Programas na frente de propósito: quem cai aqui pelo Instagram
             ainda não tem conta, e "Entrar" é uma porta fechada para ele. */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button asChild size="lg" className="fx-sweep hover:-translate-y-0.5">
-            <Link href="/programs">{t('ctaPrograms')}</Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild size="lg" className="fx-sweep group hover:-translate-y-0.5">
+            <Link href="/programs">
+              {t('ctaPrograms')}
+              <ArrowRight
+                className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </Link>
           </Button>
           <Button
             asChild
             size="lg"
             variant="outline"
-            className="border-ink-300 bg-transparent text-ink-50 hover:-translate-y-0.5 hover:bg-ink-800"
+            className="border-ink-500 bg-ink-950/40 text-ink-50 backdrop-blur-sm hover:-translate-y-0.5 hover:border-ink-300 hover:bg-ink-800 hover:text-ink-50"
           >
             <Link href="/login">{t('ctaLogin')}</Link>
           </Button>
@@ -93,48 +101,62 @@ export default async function LandingPage() {
 
       <FeaturesBand features={features} />
 
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div>
-          <SectionHeader className="mb-4" eyebrow={t('howEyebrow')} title={t('howTitle')} />
-          <span className="fx-rule" aria-hidden="true" />
-        </div>
+      <section className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+        <SectionHeader eyebrow={t('howEyebrow')} title={t('howTitle')} />
         <HowItWorks steps={steps} />
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div>
-          <SectionHeader className="mb-4" eyebrow={t('meetTeamEyebrow')} title={t('meetTeam')} />
-          <span className="fx-rule" aria-hidden="true" />
+      <section className="mx-auto max-w-6xl px-4 pb-24 md:pb-32">
+        <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr] lg:items-end">
+          <SectionHeader className="lg:mb-0" eyebrow={t('meetTeamEyebrow')} title={t('meetTeam')} />
+          <CoachGrid roleLabel={t('roleCoach')} />
         </div>
-        <CoachGrid roleLabel={t('roleCoach')} />
       </section>
 
-      <section className="on-dark fx-cut-top bg-ink-900 pb-16 pt-24 md:pt-28">
-        <div className="mx-auto max-w-6xl px-4">
+      <section className="on-dark fx-cut-top bg-ink-900 pb-20 pt-28 md:pb-28 md:pt-36">
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 md:grid-cols-[1.15fr_1fr]">
           <div>
             <SectionHeader
-              className="mb-4"
+              className="mb-8 md:mb-10"
               eyebrow={t('foundersEyebrow')}
               title={t('foundersTitle')}
             />
-            <span className="fx-rule" aria-hidden="true" />
+            <p className="max-w-xl border-l-2 border-accent-500 pl-6 text-pretty text-xl leading-relaxed text-ink-200 md:text-2xl">
+              {t('foundersDescription')}
+            </p>
           </div>
           <FoundersBlock roleLabel={t('roleFounder')} />
-          <p className="mx-auto mt-10 max-w-2xl text-center text-lg leading-relaxed text-muted-foreground">
-            {t('foundersDescription')}
-          </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div>
-          <SectionHeader className="mb-4" title={t('featuredPrograms')} showSpeedLines={false} />
-          <span className="fx-rule" aria-hidden="true" />
-        </div>
+      <section className="mx-auto max-w-6xl px-4 py-20 md:py-28">
+        <SectionHeader
+          title={t('featuredPrograms')}
+          action={
+            <Link
+              href="/programs"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-foreground underline-offset-4 hover:text-accent-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:hover:text-accent-500"
+            >
+              {t('viewAllPrograms')}
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </Link>
+          }
+        />
         {programs.length === 0 ? (
-          <p className="text-center text-muted-foreground">{t('noPrograms')}</p>
+          <div className="flex flex-col items-start gap-4 rounded-[var(--radius-card)] border border-dashed border-border px-6 py-10 sm:flex-row sm:items-center sm:px-8">
+            <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent-500/10 ring-1 ring-accent-500/35">
+              <CalendarDays
+                className="size-6 text-accent-700 dark:text-accent-500"
+                aria-hidden="true"
+              />
+            </span>
+            <p className="max-w-xl text-pretty text-muted-foreground">{t('noPrograms')}</p>
+          </div>
         ) : (
-          <div className="mb-8 grid gap-4 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-3">
             {programs.map((p, i) => (
               <Link
                 key={p.slug}
@@ -143,7 +165,7 @@ export default async function LandingPage() {
                 style={{ '--i': i } as React.CSSProperties}
               >
                 <AthleticCard lift className="overflow-hidden">
-                  <div className="relative h-40">
+                  <div className="relative h-52">
                     <StaticImage
                       src={programImage(p)}
                       alt=""
@@ -158,10 +180,12 @@ export default async function LandingPage() {
                       </span>
                     ) : null}
                   </div>
-                  <div className="p-4">
-                    <h3 className="font-display text-xl uppercase tracking-wide">{p.name}</h3>
+                  <div className="p-5">
+                    <h3 className="font-display text-2xl font-normal uppercase leading-none tracking-[0.02em]">
+                      {p.name}
+                    </h3>
                     {p.description ? (
-                      <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">
                         {p.description}
                       </p>
                     ) : null}
@@ -171,22 +195,23 @@ export default async function LandingPage() {
             ))}
           </div>
         )}
-        <div className="text-center">
-          <Button asChild variant="outline">
-            <Link href="/programs">{t('viewAllPrograms')}</Link>
-          </Button>
-        </div>
       </section>
 
       <FinalCta title={t('finalCtaTitle')} subtitle={t('finalCtaSubtitle')}>
-        <Button asChild size="lg" className="fx-sweep hover:-translate-y-0.5">
-          <Link href="/programs">{t('ctaPrograms')}</Link>
+        <Button asChild size="lg" className="fx-sweep group hover:-translate-y-0.5">
+          <Link href="/programs">
+            {t('ctaPrograms')}
+            <ArrowRight
+              className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </Link>
         </Button>
         <Button
           asChild
           size="lg"
           variant="outline"
-          className="border-ink-300 bg-transparent text-ink-50 hover:-translate-y-0.5 hover:bg-ink-800"
+          className="border-ink-500 bg-ink-950/40 text-ink-50 backdrop-blur-sm hover:-translate-y-0.5 hover:border-ink-300 hover:bg-ink-800 hover:text-ink-50"
         >
           <Link href="/login">{t('ctaLogin')}</Link>
         </Button>
