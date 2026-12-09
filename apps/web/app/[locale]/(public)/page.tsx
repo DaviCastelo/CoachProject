@@ -13,8 +13,8 @@ import { HowItWorks, type Step } from '@/components/how-it-works';
 import { FeaturesBand, type Feature } from '@/components/features-band';
 import { FinalCta } from '@/components/final-cta';
 import { ScrollProgress } from '@/components/scroll-progress';
-import { formatDate } from '@/lib/format-datetime';
-import { programImage } from '@/lib/program-image';
+import { formatDateRange } from '@/lib/format-datetime';
+import { ownProgramImage, programImage } from '@/lib/program-image';
 import { notEnded } from '@/lib/program-visibility';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +24,7 @@ type ProgramRow = {
   name: string;
   description: string | null;
   starts_on: string | null;
+  ends_on: string | null;
   hero_image_url: string | null;
 };
 
@@ -34,7 +35,7 @@ export default async function LandingPage() {
   const svc = createServiceClient();
   const { data } = await svc
     .from('programs')
-    .select('slug, name, description, starts_on, hero_image_url')
+    .select('slug, name, description, starts_on, ends_on, hero_image_url')
     .eq('status', 'published')
     .or(notEnded())
     .order('starts_on', { ascending: true, nullsFirst: false })
@@ -156,43 +157,130 @@ export default async function LandingPage() {
             <p className="max-w-xl text-pretty text-muted-foreground">{t('noPrograms')}</p>
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-3">
-            {programs.map((p, i) => (
-              <Link
-                key={p.slug}
-                href={`/programs/${p.slug}`}
-                className="fx-ring fx-stagger-item block"
-                style={{ '--i': i } as React.CSSProperties}
-              >
-                <AthleticCard lift className="overflow-hidden">
-                  <div className="relative h-52">
-                    <StaticImage
-                      src={programImage(p)}
-                      alt=""
-                      fill
-                      className="object-cover object-[center_18%]"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 to-transparent" />
-                    {p.starts_on ? (
-                      <span className="absolute bottom-3 left-3 rounded bg-accent-500 px-2 py-0.5 text-xs font-medium text-ink-950">
-                        {formatDate(p.starts_on, locale)}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-display text-2xl font-normal uppercase leading-none tracking-[0.02em]">
-                      {p.name}
-                    </h3>
-                    {p.description ? (
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">
-                        {p.description}
-                      </p>
-                    ) : null}
-                  </div>
-                </AthleticCard>
-              </Link>
-            ))}
+          <div className="grid gap-5 md:grid-cols-2">
+            {programs.map((p, i) => {
+              const dates = formatDateRange(p.starts_on, p.ends_on, locale);
+
+              /*
+               * O próximo programa ganha a largura toda e o flyer inteiro.
+               * O caso comum é flyer em retrato cheio de texto (o do Christmas
+               * Camp tem datas, idades e "acceptance only"): no cartão baixo de
+               * `object-cover` ele virava um recorte ilegível do topo.
+               */
+              if (i === 0) {
+                const poster = ownProgramImage(p);
+                return (
+                  <Link
+                    key={p.slug}
+                    href={`/programs/${p.slug}`}
+                    className="fx-ring fx-stagger-item group block md:col-span-2"
+                    style={{ '--i': i } as React.CSSProperties}
+                  >
+                    <AthleticCard
+                      lift
+                      className="grid overflow-hidden md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+                    >
+                      <div className="relative isolate flex min-h-72 items-center justify-center overflow-hidden bg-ink-950 p-8 sm:p-10">
+                        {poster ? (
+                          <>
+                            {/* O próprio flyer desfocado faz o fundo: as cores dele
+                                vazam para fora sem cortar nada da arte. */}
+                            <StaticImage
+                              src={poster}
+                              alt=""
+                              fill
+                              sizes="40vw"
+                              className="-z-10 scale-125 object-cover opacity-50 blur-2xl"
+                            />
+                            <StaticImage
+                              src={poster}
+                              alt=""
+                              width={1080}
+                              height={1350}
+                              quality={90}
+                              sizes="(max-width: 768px) 80vw, 320px"
+                              className="h-auto w-full max-w-[20rem] -rotate-2 rounded-md shadow-2xl shadow-ink-950/70 ring-1 ring-white/10 transition-transform duration-500 group-hover:rotate-0 motion-reduce:transition-none"
+                            />
+                          </>
+                        ) : (
+                          <StaticImage
+                            src={programImage(p)}
+                            alt=""
+                            fill
+                            sizes="(max-width: 768px) 100vw, 42vw"
+                            className="object-cover"
+                          />
+                        )}
+                      </div>
+                      <div className="flex flex-col justify-center gap-5 p-6 sm:p-8 md:p-12">
+                        <p className="landing-eyebrow">
+                          <span className="landing-eyebrow-rule" aria-hidden="true" />
+                          {t('nextProgram')}
+                        </p>
+                        <h3 className="text-balance font-display text-5xl font-normal uppercase leading-[0.9] tracking-[0.01em] md:text-6xl">
+                          {p.name}
+                        </h3>
+                        {dates ? (
+                          <p className="inline-flex w-fit items-center gap-2 rounded bg-accent-500 px-3 py-1 text-sm font-semibold text-ink-950">
+                            <CalendarDays className="size-4" aria-hidden="true" />
+                            {dates}
+                          </p>
+                        ) : null}
+                        {p.description ? (
+                          <p className="max-w-prose text-pretty leading-relaxed text-muted-foreground line-clamp-4">
+                            {p.description}
+                          </p>
+                        ) : null}
+                        <span className="mt-1 inline-flex items-center gap-2 font-semibold text-foreground transition-colors group-hover:text-accent-700 dark:group-hover:text-accent-500">
+                          {t('programCta')}
+                          <ArrowRight
+                            className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </AthleticCard>
+                  </Link>
+                );
+              }
+
+              return (
+                <Link
+                  key={p.slug}
+                  href={`/programs/${p.slug}`}
+                  className="fx-ring fx-stagger-item block"
+                  style={{ '--i': i } as React.CSSProperties}
+                >
+                  <AthleticCard lift className="overflow-hidden">
+                    <div className="relative h-56">
+                      <StaticImage
+                        src={programImage(p)}
+                        alt=""
+                        fill
+                        className="object-cover object-[center_18%]"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 to-transparent" />
+                      {dates ? (
+                        <span className="absolute bottom-3 left-3 rounded bg-accent-500 px-2 py-0.5 text-xs font-medium text-ink-950">
+                          {dates}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-display text-2xl font-normal uppercase leading-none tracking-[0.02em]">
+                        {p.name}
+                      </h3>
+                      {p.description ? (
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">
+                          {p.description}
+                        </p>
+                      ) : null}
+                    </div>
+                  </AthleticCard>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

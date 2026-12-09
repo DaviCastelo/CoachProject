@@ -324,14 +324,14 @@
      Com 8s em `alternate` o Ken Burns levava 16s para ir e voltar enquanto a
      troca levava 14s: os dois andavam fora de fase e, no meio de cada
      transição, o zoom invertia o sentido e dava um solavanco visível. */
-  /* `top`, não um percentual. A foto é retrato (599x827) num hero deitado:
-     o `cover` joga fora mais da metade da altura, então qualquer recuo come
-     direto a cabeça de quem está em quadro. Os rostos ficam entre 7% e 20%
-     da altura da imagem, e é só por ancorar no topo que eles sobrevivem ao
-     corte, ao Ken Burns e ao parallax ao mesmo tempo. */
+  /* As fotos são quadros 16:9 dos vídeos do camp, recortados com a atleta
+     por volta de 66% da largura: à direita do texto no computador. O 70% na
+     horizontal é o que a centraliza no celular, onde o `cover` só mostra uma
+     fatia de ~22% da largura. Na vertical fica `top`: em tela muito larga o
+     corte é na altura, e ancorar no topo preserva as cabeças. */
   .landing-hero-photo {
     object-fit: cover;
-    object-position: center top;
+    object-position: 70% top;
     animation: landing-hero-drift 14s ease-in-out 1.2s infinite;
   }
 

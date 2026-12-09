@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { StaticImage } from '@/components/static-image';
 
-const SLIDE_A = '/images/hero-action-1.webp';
-// Mesma cena da primeira, só outro quadro: decorativa para o leitor de tela.
-const SLIDE_B = '/images/hero-action-2.webp';
+const SLIDE_A = '/images/hero-camp-1.webp';
+// Outro lance do mesmo camp, só para dar movimento: decorativa para o leitor de tela.
+const SLIDE_B = '/images/hero-camp-2.webp';
 
 type LandingHeroProps = Readonly<{
   eyebrow: string;
