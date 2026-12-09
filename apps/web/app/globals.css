@@ -484,11 +484,20 @@
 
   /* Altura do hero: tela cheia menos o header (56px). `svh` para o celular
      não pular quando a barra do navegador some na rolagem. O respiro de
-     baixo é a altura da faixa que rola (~3.3rem) mais folga. */
+     baixo é a altura da faixa que rola (~3.3rem) mais folga.
+     No celular o texto encosta embaixo, então o respiro de cima só conta
+     quando o conteúdo passa da tela; com o aviso do próximo programa ele
+     passava, e cada pixel ali empurrava o botão principal para fora. */
   .landing-hero-body {
     min-height: calc(100svh - 3.5rem);
-    padding-top: 4.5rem;
+    padding-top: 1.5rem;
     padding-bottom: 6.5rem;
+  }
+
+  @media (max-width: 767px) {
+    .landing-hero-pitch {
+      width: min(16rem, 100%);
+    }
   }
 
   @media (min-width: 768px) {
@@ -496,6 +505,30 @@
       min-height: min(calc(100svh - 3.5rem), 60rem);
       padding-top: 5rem;
       padding-bottom: 7rem;
+    }
+  }
+
+  /* Notebook (tela de até 1000px de altura): com o aviso do próximo programa
+     acima do título, o hero passava da tela e os botões ficavam colados na
+     borda de baixo. Menos respiro e o desenho do gol menor mantêm botões e
+     faixa à vista; telas mais altas ficam como estavam. */
+  @media (min-width: 768px) and (max-height: 1000px) {
+    .landing-hero-body {
+      padding-top: 2.5rem;
+      padding-bottom: 5rem;
+    }
+    .landing-hero-pitch {
+      width: min(22rem, 100%);
+    }
+  }
+
+  /* Notebook de 768px de altura (1366x768): ainda mais justo. */
+  @media (min-width: 768px) and (max-height: 820px) {
+    .landing-hero-body {
+      padding-top: 1.5rem;
+    }
+    .landing-hero-pitch {
+      width: min(18rem, 100%);
     }
   }
 

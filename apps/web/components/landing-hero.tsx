@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import { StaticImage } from '@/components/static-image';
 
 const SLIDE_A = '/images/hero-camp-1.webp';
@@ -14,7 +15,11 @@ type LandingHeroProps = Readonly<{
   lead: string;
   trail: string;
   subtitle: string;
+  /** Cidade onde a CA Tempo treina, logo abaixo da frase. */
+  location?: string;
   ticker: readonly string[];
+  /** Aviso do próximo programa, acima de tudo; some quando não há programa. */
+  notice?: React.ReactNode;
   children?: React.ReactNode;
 }>;
 
@@ -33,7 +38,9 @@ export function LandingHero({
   lead,
   trail,
   subtitle,
+  location,
   ticker,
+  notice,
   children,
 }: LandingHeroProps) {
   const loop = [...ticker, ...ticker];
@@ -96,6 +103,8 @@ export function LandingHero({
       </svg>
 
       <div className="landing-hero-body relative z-10 mx-auto flex max-w-6xl flex-col justify-end px-4 md:justify-center">
+        {notice ? <div className="fx-hero-in mb-5 flex md:mb-6">{notice}</div> : null}
+
         <p className="fx-hero-in landing-eyebrow mb-5">
           <span className="landing-eyebrow-rule" aria-hidden="true" />
           {eyebrow}
@@ -103,13 +112,16 @@ export function LandingHero({
 
         <h1
           translate="no"
-          className="font-display text-[clamp(4.5rem,16vw,11.5rem)] font-normal uppercase leading-[0.8] tracking-[0.005em] text-ink-50"
+          // 18svh limita o título em telas baixas (notebook): em 1440x900 ele
+          // passava da tela junto com o aviso do próximo programa. Em telas
+          // altas e no celular quem manda continua sendo 16vw ou o teto.
+          className="font-display text-[length:clamp(4.5rem,min(16vw,18svh),11.5rem)] font-normal uppercase leading-[0.8] tracking-[0.005em] text-ink-50"
         >
           <span className="fx-hero-lead block">{lead}</span>{' '}
           <span className="fx-hero-trail block text-accent-500">{trail}</span>
         </h1>
 
-        <div className="landing-hero-pitch mt-6" aria-hidden="true">
+        <div className="landing-hero-pitch mt-5 md:mt-6" aria-hidden="true">
           <span className="landing-hero-line" />
           {/* viewBox 80x56 com a trave em y=56: a base do gol encosta na borda
               de baixo do SVG, que é a mesma linha do chão do campo. Antes
@@ -129,10 +141,16 @@ export function LandingHero({
           </span>
         </div>
 
-        <p className="fx-hero-in mt-7 max-w-md text-pretty text-lg leading-relaxed text-ink-200 md:text-xl">
+        <p className="fx-hero-in mt-5 max-w-md text-pretty text-lg leading-relaxed text-ink-200 md:mt-7 md:text-xl">
           {subtitle}
         </p>
-        <div className="fx-hero-in mt-8">{children}</div>
+        {location ? (
+          <p className="fx-hero-in mt-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-ink-300 md:mt-4">
+            <MapPin className="size-4 shrink-0 text-accent-500" aria-hidden="true" />
+            <span translate="no">{location}</span>
+          </p>
+        ) : null}
+        <div className="fx-hero-in mt-6 md:mt-8">{children}</div>
       </div>
 
       <div

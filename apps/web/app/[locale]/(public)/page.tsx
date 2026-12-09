@@ -1,5 +1,12 @@
 import { getTranslations, getLocale } from 'next-intl/server';
-import { ArrowRight, CalendarCheck, CalendarDays, ClipboardPen, CreditCard } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck,
+  CalendarDays,
+  ClipboardPen,
+  CreditCard,
+  Instagram,
+} from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { StaticImage } from '@/components/static-image';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -16,32 +23,96 @@ import { ScrollProgress } from '@/components/scroll-progress';
 import { formatDateRange } from '@/lib/format-datetime';
 import { ownProgramImage, programImage } from '@/lib/program-image';
 import { notEnded } from '@/lib/program-visibility';
+import { registrationOpen } from '@/lib/registration-open';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/contact';
 
 export const dynamic = 'force-dynamic';
 
 type ProgramRow = {
+  id: string;
   slug: string;
   name: string;
   description: string | null;
   starts_on: string | null;
   ends_on: string | null;
   hero_image_url: string | null;
+  form_id: string | null;
+  capacity: number | null;
+  min_birth_year: number | null;
+  max_birth_year: number | null;
+  registration_opens_at: string | null;
+  registration_closes_at: string | null;
 };
+
+/**
+ * Slug do formulário do programa quando dá para se inscrever agora; null se
+ * não der. Só conta as inscrições quando o programa tem limite de vagas, então
+ * no caso comum (sem limite) é uma consulta só.
+ */
+async function openSignupSlug(
+  svc: ReturnType<typeof createServiceClient>,
+  program: ProgramRow,
+): Promise<string | null> {
+  if (!program.form_id) return null;
+  const { data: form } = await svc
+    .from('forms')
+    .select('slug, status')
+    .eq('id', program.form_id)
+    .maybeSingle();
+  if (!form) return null;
+
+  let spotsLeft: number | null = null;
+  if (program.capacity != null) {
+    const { count } = await svc
+      .from('registrations')
+      .select('id', { count: 'exact', head: true })
+      .eq('program_id', program.id)
+      .neq('status', 'canceled');
+    spotsLeft = program.capacity - (count ?? 0);
+  }
+
+  const open = registrationOpen({
+    formStatus: form.status as string,
+    spotsLeft,
+    opensAt: program.registration_opens_at,
+    closesAt: program.registration_closes_at,
+  });
+  return open ? (form.slug as string) : null;
+}
 
 export default async function LandingPage() {
   const t = await getTranslations('landing');
+  const tPrograms = await getTranslations('programs');
   const locale = await getLocale();
 
   const svc = createServiceClient();
   const { data } = await svc
     .from('programs')
-    .select('slug, name, description, starts_on, ends_on, hero_image_url')
+    .select(
+      'id, slug, name, description, starts_on, ends_on, hero_image_url, form_id, capacity, min_birth_year, max_birth_year, registration_opens_at, registration_closes_at',
+    )
     .eq('status', 'published')
     .or(notEnded())
     .order('starts_on', { ascending: true, nullsFirst: false })
     .limit(3);
 
   const programs = (data ?? []) as ProgramRow[];
+
+  // O primeiro da lista é o próximo a acontecer: vira o aviso no topo do hero.
+  const next = programs[0] ?? null;
+  const signupSlug = next ? await openSignupSlug(svc, next) : null;
+  const nextMeta = next
+    ? [
+        formatDateRange(next.starts_on, next.ends_on, locale),
+        next.min_birth_year && next.max_birth_year
+          ? // Texto, não número: o ICU formataria 2013 como "2.013" em pt-BR.
+            t('heroBirthYears', {
+              min: String(next.min_birth_year),
+              max: String(next.max_birth_year),
+            })
+          : null,
+      ].filter((part): part is string => Boolean(part))
+    : [];
 
   const features: Feature[] = [
     {
@@ -75,14 +146,62 @@ export default async function LandingPage() {
         lead={t('heroLead')}
         trail={t('heroTrail')}
         subtitle={t('heroSubtitle')}
+        location={t('heroLocation')}
         ticker={[t('tickerPrivate'), t('tickerGroups'), t('tickerCamps')]}
+        notice={
+          next ? (
+            <Link
+              href={`/programs/${next.slug}`}
+              className="group inline-flex max-w-full items-center gap-5 rounded-md border border-accent-500/40 bg-ink-950/60 px-4 py-3 backdrop-blur-sm transition-colors hover:border-accent-500 hover:bg-ink-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950 motion-reduce:transition-none"
+            >
+              {/* No computador: rótulo e datas na mesma linha, nome embaixo,
+                  para o cartão ficar baixo e o hero caber numa tela de
+                  notebook. No celular: rótulo, nome e por último as datas. */}
+              <span className="flex min-w-0 flex-col gap-1.5 md:grid md:grid-cols-[auto_minmax(0,1fr)] md:items-center md:gap-x-3">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent-500 md:col-start-1 md:row-start-1">
+                  {signupSlug ? (
+                    <span className="relative flex size-2" aria-hidden="true">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent-500 opacity-75 motion-reduce:animate-none" />
+                      <span className="relative inline-flex size-2 rounded-full bg-accent-500" />
+                    </span>
+                  ) : null}
+                  {signupSlug ? t('heroSignupOpen') : t('nextProgram')}
+                </span>
+                <span
+                  translate="no"
+                  className="font-display text-2xl uppercase leading-none tracking-wide text-ink-50 md:col-span-2 md:row-start-2"
+                >
+                  {next.name}
+                </span>
+                {nextMeta.length > 0 ? (
+                  // Cada parte inteira numa linha: a quebra só cai no "·",
+                  // nunca no meio de "2013 a 2019".
+                  <span className="text-sm text-ink-300 md:col-start-2 md:row-start-1">
+                    {nextMeta.map((part, index) => (
+                      <span key={part}>
+                        {index > 0 ? ' · ' : null}
+                        <span className="whitespace-nowrap">{part}</span>
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+              </span>
+              <ArrowRight
+                className="size-5 shrink-0 text-accent-500 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </Link>
+          ) : null
+        }
       >
-        {/* Ver Programas na frente de propósito: quem cai aqui pelo Instagram
-            ainda não tem conta, e "Entrar" é uma porta fechada para ele. */}
+        {/* Com inscrição aberta, o botão principal leva direto ao formulário do
+            próximo programa; sem, leva à lista. "Entrar" saiu daqui porque já
+            está no cabeçalho, e quem chega pela primeira vez ainda não tem
+            conta: no lugar dele, o Instagram, onde os pais acompanham o clube. */}
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild size="lg" className="fx-sweep group hover:-translate-y-0.5">
-            <Link href="/programs">
-              {t('ctaPrograms')}
+            <Link href={signupSlug ? `/register/${signupSlug}` : '/programs'}>
+              {signupSlug ? tPrograms('registerNow') : t('ctaPrograms')}
               <ArrowRight
                 className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
                 aria-hidden="true"
@@ -93,9 +212,21 @@ export default async function LandingPage() {
             asChild
             size="lg"
             variant="outline"
-            className="border-ink-500 bg-ink-950/40 text-ink-50 backdrop-blur-sm hover:-translate-y-0.5 hover:border-ink-300 hover:bg-ink-800 hover:text-ink-50"
+            className="border-ink-500 bg-ink-950/40 text-ink-50 backdrop-blur-sm hover:-translate-y-0.5 hover:border-ink-300 hover:bg-ink-800 hover:text-ink-50 max-sm:w-14 max-sm:px-0"
           >
-            <Link href="/login">{t('ctaLogin')}</Link>
+            {/* No celular só o ícone, para os dois botões caberem numa linha;
+                o nome do perfil continua no aria-label. */}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('heroInstagramAria', { handle: INSTAGRAM_HANDLE })}
+            >
+              <Instagram className="size-5" aria-hidden="true" />
+              <span translate="no" className="max-sm:hidden">
+                @{INSTAGRAM_HANDLE}
+              </span>
+            </a>
           </Button>
         </div>
       </LandingHero>
