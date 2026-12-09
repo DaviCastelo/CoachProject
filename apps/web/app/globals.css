@@ -118,6 +118,9 @@
     --danger: #b02a2a;
     --info: #1f5f8b;
 
+    /* Rótulos dourados (ver .landing-eyebrow). */
+    --eyebrow: var(--color-accent-700);
+
     color-scheme: light;
   }
 
@@ -166,6 +169,8 @@
     --warning: #fbbf24;
     --danger: #f87171;
     --info: #60a5fa;
+
+    --eyebrow: var(--color-accent-500);
 
     color-scheme: dark;
   }
@@ -319,14 +324,14 @@
      Com 8s em `alternate` o Ken Burns levava 16s para ir e voltar enquanto a
      troca levava 14s: os dois andavam fora de fase e, no meio de cada
      transição, o zoom invertia o sentido e dava um solavanco visível. */
-  /* `top`, não um percentual. A foto é retrato (599x827) num hero deitado:
-     o `cover` joga fora mais da metade da altura, então qualquer recuo come
-     direto a cabeça de quem está em quadro. Os rostos ficam entre 7% e 20%
-     da altura da imagem, e é só por ancorar no topo que eles sobrevivem ao
-     corte, ao Ken Burns e ao parallax ao mesmo tempo. */
+  /* As fotos são quadros 16:9 dos vídeos do camp, recortados com a atleta
+     por volta de 66% da largura: à direita do texto no computador. O 70% na
+     horizontal é o que a centraliza no celular, onde o `cover` só mostra uma
+     fatia de ~22% da largura. Na vertical fica `top`: em tela muito larga o
+     corte é na altura, e ancorar no topo preserva as cabeças. */
   .landing-hero-photo {
     object-fit: cover;
-    object-position: center top;
+    object-position: 70% top;
     animation: landing-hero-drift 14s ease-in-out 1.2s infinite;
   }
 
@@ -342,11 +347,14 @@
     animation: fx-hero-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both;
   }
 
+  /* Encostado à esquerda, embaixo do título: virou o sublinhado do nome.
+     A altura sai da largura (19% dela) porque toda a trajetória da bola é
+     medida em cqw; com altura fixa sobrava um vão vazio acima do campo nas
+     larguras menores. */
   .landing-hero-pitch {
     position: relative;
-    width: min(32rem, 88vw);
-    height: 7.25rem;
-    margin-inline: auto;
+    width: min(27rem, 100%);
+    aspect-ratio: 100 / 19;
     container-type: inline-size;
   }
 
@@ -451,22 +459,151 @@
   }
 
   .landing-hero-ticker-item {
-    padding: 0.55rem 1.25rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.28em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.75rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-ink-200, #e7e5e4);
+    white-space: nowrap;
+    color: var(--color-ink-100);
   }
 
+  /* Losango em vez de bolinha: é a marca de escanteio vista de cima. */
   .landing-hero-ticker-item::before {
     content: '';
     display: inline-block;
-    width: 0.35rem;
-    height: 0.35rem;
-    margin-right: 1.25rem;
-    border-radius: 999px;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 1.75rem;
     background: var(--color-accent-500);
-    transform: translateY(-0.05rem);
+    transform: rotate(45deg);
+  }
+
+  /* Altura do hero: tela cheia menos o header (56px). `svh` para o celular
+     não pular quando a barra do navegador some na rolagem. O respiro de
+     baixo é a altura da faixa que rola (~3.3rem) mais folga. */
+  .landing-hero-body {
+    min-height: calc(100svh - 3.5rem);
+    padding-top: 4.5rem;
+    padding-bottom: 6.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .landing-hero-body {
+      min-height: min(calc(100svh - 3.5rem), 60rem);
+      padding-top: 5rem;
+      padding-bottom: 7rem;
+    }
+  }
+
+  /* Escurece forte atrás do texto (esquerda) e leve onde estão as atletas.
+     No celular o texto fica embaixo, então o degradê vira vertical. */
+  .hero-overlay-split {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 10, 10, 0.5) 0%,
+      rgba(10, 10, 10, 0.35) 30%,
+      rgba(10, 10, 10, 0.82) 62%,
+      #0a0a0a 100%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .hero-overlay-split {
+      background:
+        linear-gradient(180deg, transparent 55%, #0a0a0a 100%),
+        linear-gradient(
+          90deg,
+          rgba(10, 10, 10, 0.94) 0%,
+          rgba(10, 10, 10, 0.82) 34%,
+          rgba(10, 10, 10, 0.38) 66%,
+          rgba(10, 10, 10, 0.55) 100%
+        );
+    }
+  }
+
+  /* Granulado de filme por cima de tudo. SVG inline: nenhum arquivo extra
+     para baixar, e `pointer-events: none` para não roubar clique. */
+  .landing-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Grande área desenhada a giz dourado sobre a foto, colada na direita.
+     Some no celular: lá a foto fica atrás do texto e o traço viraria ruído. */
+  .landing-hero-marks {
+    display: none;
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 5;
+    width: min(46vw, 44rem);
+    height: auto;
+    transform: translateY(-50%);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .landing-hero-marks path {
+    fill: none;
+    stroke: var(--color-accent-500);
+    stroke-width: 1;
+    stroke-opacity: 0.32;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .landing-hero-spot {
+    fill: var(--color-accent-500);
+    fill-opacity: 0.7;
+  }
+
+  @media (min-width: 768px) {
+    .landing-hero-marks {
+      display: block;
+    }
+  }
+
+  /* Rótulo dourado acima dos títulos. A cor vem de `--eyebrow`, que troca
+     por tema: o dourado da marca dá só 2,4:1 sobre o branco, então o tema
+     claro usa o passo escuro (accent-700) e as faixas escuras voltam ao 500. */
+  .landing-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--eyebrow);
+  }
+
+  .landing-eyebrow-rule {
+    display: inline-block;
+    width: 2.25rem;
+    height: 2px;
+    background: var(--color-accent-500);
+  }
+
+  /* Número gigante vazado de cada passo do "como funciona". Decorativo
+     (aria-hidden), por isso pode ser só contorno. */
+  .landing-step-num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 9vw, 7.5rem);
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-accent-500);
+    paint-order: stroke fill;
   }
 
   @keyframes landing-hero-reveal {
@@ -618,8 +755,14 @@
     }
   }
 
+  /* O respiro em cima é para os acentos de caixa alta (TRÊS, É, Ç): com os
+     títulos em `leading` apertado, o circunflexo passa da caixa da linha e o
+     `overflow: hidden` da máscara o cortava. A margem negativa devolve o
+     espaço para o layout não descer. */
   .fx-rise-mask {
     overflow: hidden;
+    padding-top: 0.14em;
+    margin-top: -0.14em;
   }
 
   .fx-rise {
@@ -663,7 +806,7 @@
     display: none;
     position: absolute;
     left: 0;
-    top: 1.5rem;
+    top: 0;
     height: 2px;
     width: 100%;
     transform: scaleX(1);
@@ -739,6 +882,7 @@
     --card: var(--color-ink-900);
     --card-foreground: var(--color-ink-50);
     --border: var(--color-ink-700);
+    --eyebrow: var(--color-accent-500);
     color: var(--color-ink-50);
   }
 
@@ -888,9 +1032,43 @@
     }
   }
 
+  @keyframes landing-hero-marks-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes landing-hero-spot-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .landing-hero-line {
       animation: landing-hero-line 0.55s ease 0.2s both;
+    }
+
+    /* A grande área se desenha depois que o título assentou, um traço por
+       vez: área, pequena área, meia-lua, e por último a marca do pênalti. */
+    .landing-hero-marks path {
+      stroke-dashoffset: 1;
+      animation: landing-hero-marks-draw 1.3s cubic-bezier(0.3, 0.7, 0.2, 1) 0.6s forwards;
+    }
+
+    .landing-hero-marks path:nth-of-type(2) {
+      animation-delay: 0.9s;
+    }
+
+    .landing-hero-marks path:nth-of-type(3) {
+      animation-delay: 1.15s;
+    }
+
+    .landing-hero-spot {
+      animation: landing-hero-spot-in 0.4s ease 1.6s both;
     }
 
     .landing-hero-frame {

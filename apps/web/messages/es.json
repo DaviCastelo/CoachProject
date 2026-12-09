@@ -69,6 +69,8 @@
     "heroAlt": "Atletas entrenando en CA Tempo"
   },
   "landing": {
+    "heroPhotoAlt": "Atletas entrenando en CA Tempo",
+    "heroEyebrow": "Entrenamiento de fútbol",
     "heroTitle": "CA TEMPO TRAINING",
     "heroLead": "CA TEMPO",
     "heroTrail": "TRAINING",
@@ -102,6 +104,8 @@
     "featuredPrograms": "Programas Destacados",
     "noPrograms": "No hay programas abiertos ahora. Las nuevas fechas se anuncian aquí.",
     "viewAllPrograms": "Ver todos los programas",
+    "nextProgram": "Próximo programa",
+    "programCta": "Ver detalles e inscripción",
     "finalCtaTitle": "¿LISTO PARA ENTRENAR?",
     "finalCtaSubtitle": "Los cupos son limitados por grupo. Elige el programa y asegura el lugar del atleta."
   },

@@ -202,7 +202,7 @@ export default function LoginPage() {
 
       <div className="relative hidden min-h-dvh flex-1 lg:block">
         <StaticImage
-          src="/images/hero-action-2.webp"
+          src="/images/hero-camp-2.webp"
           alt={t('heroAlt')}
           fill
           className="object-cover object-center"

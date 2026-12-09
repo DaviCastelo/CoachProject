@@ -12,33 +12,40 @@ import { COACHES } from '@/lib/team';
  * `max-w-4xl` em vez da largura toda da seção: os retratos saem de um pôster
  * de Instagram (~130px de largura por pessoa), e cada card a 1/4 de 6xl
  * esticava isso mais de quatro vezes no desktop. Mais estreito, borra menos.
+ *
+ * Nome e cargo ficam DENTRO do quadro, sobre o degradê do pé da foto, como
+ * figurinha de álbum: embaixo dela o card parecia legenda solta. O texto
+ * mora na camada de dentro, que desfaz a inclinação, então não sai torto.
  */
 export function CoachGrid({ roleLabel }: Readonly<{ roleLabel: string }>) {
   return (
-    <ul className="mx-auto grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+    <ul className="grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
       {COACHES.map((coach, i) => (
         <li
           key={coach.id}
           className="fx-stagger-item fx-tilt group"
           style={{ '--i': i } as React.CSSProperties}
         >
-          <div className="skew-frame relative aspect-[2/5] border-l-4 border-t-4 border-accent-500">
+          <div className="skew-frame relative aspect-[2/5] border-l-4 border-t-4 border-accent-500 bg-ink-900">
             <div className="skew-frame-inner absolute inset-0">
               <StaticImage
                 src={coach.image}
-                alt={coach.name}
+                alt=""
                 fill
                 sizes="(max-width: 768px) 45vw, 22vw"
-                className="object-cover object-[center_18%] transition-transform duration-500 group-hover:scale-105"
+                className="object-cover object-[center_18%] transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/85 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
+                <p className="text-eyebrow text-accent-500">{roleLabel}</p>
+                <p
+                  translate="no"
+                  className="mt-1 font-display text-xl uppercase leading-none tracking-[0.03em] text-ink-50 md:text-2xl"
+                >
+                  {coach.name}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="mt-3 text-center">
-            <p className="font-display text-lg uppercase leading-tight tracking-wide">
-              {coach.name}
-            </p>
-            <p className="text-eyebrow mt-0.5 text-muted-foreground">{roleLabel}</p>
           </div>
         </li>
       ))}
