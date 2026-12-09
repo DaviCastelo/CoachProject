@@ -18,8 +18,15 @@ import { COACHES } from '@/lib/team';
  * mora na camada de dentro, que desfaz a inclinação, então não sai torto.
  */
 export function CoachGrid({ roleLabel }: Readonly<{ roleLabel: string }>) {
+  /*
+   * A inclinação de 6° empurra o topo do card para a direita e o pé para a
+   * esquerda em ~13% da largura dele (o card é alto, 2:5). No celular isso
+   * passava da borda da tela e a página rolava para o lado. O respiro lateral,
+   * em % para crescer junto com o card, guarda essa sobra: 4% com duas
+   * colunas, 2% com quatro.
+   */
   return (
-    <ul className="grid max-w-4xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+    <ul className="grid max-w-4xl grid-cols-2 gap-4 px-[4%] md:grid-cols-4 md:gap-6 md:px-[2%]">
       {COACHES.map((coach, i) => (
         <li
           key={coach.id}

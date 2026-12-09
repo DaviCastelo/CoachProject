@@ -9,6 +9,10 @@ import { FOUNDERS } from '@/lib/team';
  *
  * O segundo retrato desce meio corpo em relação ao primeiro (só a partir do
  * `sm`): lado a lado na mesma altura pareciam foto de documento.
+ *
+ * No celular cada retrato ocupa metade da linha menos o vão, até 9rem. Com
+ * largura fixa de 9rem os dois somavam 312px e, num celular de 320px, a
+ * seção inteira alargava e a página rolava para o lado.
  */
 export function FoundersBlock({ roleLabel }: Readonly<{ roleLabel: string }>) {
   return (
@@ -16,7 +20,7 @@ export function FoundersBlock({ roleLabel }: Readonly<{ roleLabel: string }>) {
       {FOUNDERS.map((founder, i) => (
         <li
           key={founder.id}
-          className="fx-stagger-item group w-36 text-center sm:w-48 sm:even:mt-16"
+          className="fx-stagger-item group w-[calc(50%-0.75rem)] max-w-36 text-center sm:w-48 sm:max-w-none sm:even:mt-16"
           style={{ '--i': i } as React.CSSProperties}
         >
           <div className="relative aspect-[41/64] overflow-hidden rounded-[50%] ring-2 ring-accent-500/70 ring-offset-4 ring-offset-ink-900 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_40px_rgba(200,162,74,0.25)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">

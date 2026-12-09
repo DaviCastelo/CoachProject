@@ -57,14 +57,15 @@ export function LocaleSwitcher() {
       <Button
         variant="ghost"
         size="sm"
-        className="h-11 gap-1.5"
+        // No celular só o globo: o código do idioma não cabia no cabeçalho.
+        className="h-11 w-11 gap-1.5 px-0 sm:w-auto sm:px-4"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={tNav('changeLanguage')}
       >
         <Globe className="h-5 w-5" />
-        <span className="text-xs uppercase">{shortCode(locale)}</span>
+        <span className="hidden text-xs uppercase sm:inline">{shortCode(locale)}</span>
       </Button>
 
       {open ? (
