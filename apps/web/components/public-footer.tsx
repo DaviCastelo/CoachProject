@@ -1,9 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { BrandLogo } from '@/components/brand-logo';
-
-const INSTAGRAM_URL = 'https://www.instagram.com/catempotraining';
-const CONTACT_EMAIL = 'hello@catempotraining.com';
+import { CONTACT_EMAIL, INSTAGRAM_URL } from '@/lib/contact';
 
 /*
  * Rodapé escuro nos dois temas, com marca, atalhos e contato.
